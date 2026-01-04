@@ -1,0 +1,91 @@
+{
+  "name": "skill-balance-tool",
+  "productName": "스킬 밸런스 도구",
+  "version": "2.0.0",
+  "description": "스킬 시스템 기획서 기반 데미지 시뮬레이터",
+  "author": "Kim",
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src --ext ts,tsx",
+    "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
+    "electron:build": "npm run build:all && electron-builder",
+    "electron:build:win": "npm run build:all && electron-builder --win",
+    "electron:build:mac": "npm run build:all && electron-builder --mac",
+    "electron:build:linux": "npm run build:all && electron-builder --linux",
+    "build:backend": "cd ../backend && npm run build",
+    "build:all": "npm run build:backend && npm run build"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "recharts": "^2.13.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "concurrently": "^9.2.1",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "wait-on": "^9.0.3"
+  },
+  "build": {
+    "appId": "com.skillbalance.tool",
+    "productName": "스킬 밸런스 도구",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "asarUnpack": ["**/*.node"],
+    "extraResources": [
+      {
+        "from": "../backend/dist",
+        "to": "backend",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../backend/node_modules/.prisma",
+        "to": "backend/node_modules/.prisma",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../backend/node_modules/@prisma",
+        "to": "backend/node_modules/@prisma",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": ["x64"]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "SkillBalanceTool-${version}-Portable.exe"
+    },
+    "mac": {
+      "target": ["dmg"]
+    },
+    "linux": {
+      "target": ["AppImage"]
+    }
+  }
+}

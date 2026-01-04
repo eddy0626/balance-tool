@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Skill {
+  id          String   @id @default(uuid())
+  skillId     String   @unique // a1, b2, c3 등 원래 ID
+  name        String
+  type        String   // passive | active
+  category    String   // A | B | C | D | E
+  desc        String
+  coefficient Int
+  cooldown    Int?
+  special     String?
+  chainDamage String?  // JSON string
+  maxStacks   Int?
+  hpPercent   Int?
+  armorBreak  Int?
+  atkBonus    Int?
+  vampBonus   Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  versions    SkillVersion[]
+
+  // Indexes for faster queries
+  @@index([category])
+  @@index([type])
+  @@index([skillId, category])
+}
+
+model Build {
+  id             String   @id @default(uuid())
+  name           String
+  statsJson      String   // CharacterStats JSON
+  selectedSkills String   // skill IDs JSON array
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Indexes
+  @@index([name])
+  @@index([createdAt])
+  @@index([updatedAt])
+}
+
+model SkillVersion {
+  id        String   @id @default(uuid())
+  version   String   // v1.0, v1.1 등
+  skillId   String
+  dataJson  String   // 해당 버전의 스킬 데이터 스냅샷
+  changelog String?
+  createdAt DateTime @default(now())
+
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  // Indexes for faster version queries
+  @@index([version])
+  @@index([skillId])
+  @@index([version, skillId])
+  @@unique([version, skillId]) // Prevent duplicate version entries for same skill
+}
+
+model Simulation {
+  id          String   @id @default(uuid())
+  buildId     String?
+  statsJson   String
+  enemyJson   String
+  skillIds    String   // JSON array
+  resultJson  String   // DPS 결과 등
+  createdAt   DateTime @default(now())
+
+  // Indexes for faster queries
+  @@index([buildId])
+  @@index([createdAt])
+}
