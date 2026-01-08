@@ -1,8 +1,25 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { CharacterStats, EnemyStats, Skill, SkillCategory, Build } from '@shared/types';
+import type { CharacterStats, EnemyStats, SkillCategory, Build, SkillGrade } from '@shared/types';
 import { useSkillsStore } from './useSkillsStore';
 import { buildsApi, ApiError } from '@/services/api';
+import type { MainSkill } from '@/data/skills';
+import { mainSkillsData } from '@/data/skills';
+
+// 스킬 오버라이드 (계수, 쿨다운 등)
+interface SkillOverride {
+  coefficient?: number;
+  cooldown?: number;
+}
+
+// 스킬별 등급 상태
+const defaultSkillGrades: Record<string, SkillGrade> = (() => {
+  const grades: Record<string, SkillGrade> = {};
+  mainSkillsData.forEach((skill) => {
+    grades[skill.id] = 'Normal';
+  });
+  return grades;
+})();
 
 interface BalanceState {
   // 캐릭터 스탯
@@ -14,26 +31,36 @@ interface BalanceState {
   enemy: EnemyStats;
   setEnemy: (enemy: Partial<EnemyStats>) => void;
 
+  // 스킬 오버라이드
+  skillOverrides: Record<string, SkillOverride>;
+  setSkillOverride: (skillId: string, override: Partial<SkillOverride>) => void;
+  resetSkillOverrides: () => void;
+
+  // 스킬 등급 (영속됨)
+  skillGrades: Record<string, SkillGrade>;
+  setSkillGrade: (skillId: string, grade: SkillGrade) => void;
+  resetSkillGrades: () => void;
+
   // 스킬 선택
   currentCategory: SkillCategory;
   setCategory: (category: SkillCategory) => void;
   selectedSkillId: string | null;
   selectSkill: (skillId: string | null) => void;
-  getSelectedSkill: () => Skill | null;
+  getSelectedSkill: () => MainSkill | null;
 
   // 비교 모드
   compareMode: boolean;
   toggleCompareMode: () => void;
   compareSkillId: string | null;
   selectCompareSkill: (skillId: string | null) => void;
-  getCompareSkill: () => Skill | null;
+  getCompareSkill: () => MainSkill | null;
 
   // DPS 모드
   dpsMode: boolean;
   toggleDpsMode: () => void;
   dpsSkillIds: string[];
   toggleDpsSkill: (skillId: string) => void;
-  getDpsSkills: () => Skill[];
+  getDpsSkills: () => MainSkill[];
   dpsDuration: number;
   setDpsDuration: (duration: number) => void;
 
@@ -49,19 +76,34 @@ interface BalanceState {
 }
 
 const defaultStats: CharacterStats = {
+  // 기본 스탯 (플레이어 레벨 없음)
   hp: 1000,
   atk: 100,
   def: 50,
-  cri: 0,
-  cdmg: 150,
+
+  // 추가 피해 및 증폭
+  flatBonus: 0,          // 장비에서 얻는 깡공
+  additiveMod: 0,        // 합연산 증가 (0.1 = 10%)
+  multiplicativeMod: 1,  // 곱연산 증폭 (1.3 = 30% 증폭)
+
+  // 치명타
+  cri: 5,                // 기본 치명타 확률
+  cdmg: 150,             // 기본 치명타 피해 (150%)
+
+  // 유틸리티
   cdr: 0,
-  spd: 100,
+  atkSpeed: 1.0,         // 초당 1회 공격
   vamp: 0,
+
+  // 명중/회피
+  accuracy: 100,         // 기본 명중률
+  evasion: 0,            // 기본 회피율
 };
 
 const defaultEnemy: EnemyStats = {
   hp: 500,
   def: 30,
+  evasion: 10,           // 일반 몬스터 기본 회피
   type: 'normal',
 };
 
@@ -79,15 +121,51 @@ export const useBalanceStore = create<BalanceState>()(
       setEnemy: (newEnemy) =>
         set((state) => ({ enemy: { ...state.enemy, ...newEnemy } })),
 
+      // 스킬 오버라이드
+      skillOverrides: {},
+      setSkillOverride: (skillId, override) =>
+        set((state) => ({
+          skillOverrides: {
+            ...state.skillOverrides,
+            [skillId]: {
+              ...state.skillOverrides[skillId],
+              ...override,
+            },
+          },
+        })),
+      resetSkillOverrides: () => set({ skillOverrides: {} }),
+
+      // 스킬 등급
+      skillGrades: { ...defaultSkillGrades },
+      setSkillGrade: (skillId, grade) =>
+        set((state) => ({
+          skillGrades: {
+            ...state.skillGrades,
+            [skillId]: grade,
+          },
+        })),
+      resetSkillGrades: () => set({ skillGrades: { ...defaultSkillGrades } }),
+
       // 스킬 선택
       currentCategory: 'A',
       setCategory: (category) => set({ currentCategory: category }),
       selectedSkillId: null,
       selectSkill: (skillId) => set({ selectedSkillId: skillId }),
       getSelectedSkill: () => {
-        const { selectedSkillId } = get();
+        const { selectedSkillId, skillOverrides } = get();
         if (!selectedSkillId) return null;
-        return useSkillsStore.getState().getSkillById(selectedSkillId) || null;
+        const skill = useSkillsStore.getState().getSkillById(selectedSkillId);
+        if (!skill) return null;
+        // 오버라이드 적용
+        const override = skillOverrides[selectedSkillId];
+        if (override) {
+          return {
+            ...skill,
+            coefficient: override.coefficient ?? skill.coefficient,
+            cooldown: override.cooldown ?? skill.cooldown,
+          };
+        }
+        return skill;
       },
 
       // 비교 모드
@@ -100,9 +178,20 @@ export const useBalanceStore = create<BalanceState>()(
       compareSkillId: null,
       selectCompareSkill: (skillId) => set({ compareSkillId: skillId }),
       getCompareSkill: () => {
-        const { compareSkillId } = get();
+        const { compareSkillId, skillOverrides } = get();
         if (!compareSkillId) return null;
-        return useSkillsStore.getState().getSkillById(compareSkillId) || null;
+        const skill = useSkillsStore.getState().getSkillById(compareSkillId);
+        if (!skill) return null;
+        // 오버라이드 적용
+        const override = skillOverrides[compareSkillId];
+        if (override) {
+          return {
+            ...skill,
+            coefficient: override.coefficient ?? skill.coefficient,
+            cooldown: override.cooldown ?? skill.cooldown,
+          };
+        }
+        return skill;
       },
 
       // DPS 모드 (최대 3개 스킬)
@@ -128,11 +217,24 @@ export const useBalanceStore = create<BalanceState>()(
           }
         }),
       getDpsSkills: () => {
-        const { dpsSkillIds } = get();
+        const { dpsSkillIds, skillOverrides } = get();
         const skillsStore = useSkillsStore.getState();
         return dpsSkillIds
-          .map((id) => skillsStore.getSkillById(id))
-          .filter((s): s is Skill => s !== undefined);
+          .map((id) => {
+            const skill = skillsStore.getSkillById(id);
+            if (!skill) return undefined;
+            // 오버라이드 적용
+            const override = skillOverrides[id];
+            if (override) {
+              return {
+                ...skill,
+                coefficient: override.coefficient ?? skill.coefficient,
+                cooldown: override.cooldown ?? skill.cooldown,
+              };
+            }
+            return skill;
+          })
+          .filter((s): s is MainSkill => s !== undefined);
       },
       dpsDuration: 60,
       setDpsDuration: (duration) => set({ dpsDuration: duration }),
@@ -253,6 +355,8 @@ export const useBalanceStore = create<BalanceState>()(
         stats: state.stats,
         enemy: state.enemy,
         dpsDuration: state.dpsDuration,
+        skillOverrides: state.skillOverrides,
+        skillGrades: state.skillGrades,
         // Don't persist builds - always fetch from API
       }),
     }

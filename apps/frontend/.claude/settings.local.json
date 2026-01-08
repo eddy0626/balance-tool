@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__filesystem__list_directory",
+      "Bash(npm install)",
+      "Bash(npx prisma generate:*)",
+      "Bash(npm run electron:build:win:*)",
+      "Bash(start \"\" \"C:\\\\Users\\\\eddy0\\\\balance-tool\\\\apps\\\\frontend\\\\release\\\\win-unpacked\\\\스킬 밸런스 도구.exe\")",
+      "mcp__filesystem__directory_tree"
+    ]
+  }
+}

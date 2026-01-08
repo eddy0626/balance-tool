@@ -1,24 +1,28 @@
-import type { EnemyPreset, BalanceResult, BalanceRating, EnemyStats, CharacterStats, Skill } from '@shared/types';
+import type { EnemyPreset, BalanceResult, BalanceRating, EnemyStats, CharacterStats } from '@shared/types';
+import type { MainSkill } from '@/data/skills';
 import { calculateDPS } from './damage';
 
-// ===== 적 프리셋 정의 =====
+// ===== 적 프리셋 정의 (레벨 없음) =====
 export const ENEMY_PRESETS: Record<EnemyStats['type'], EnemyPreset> = {
   normal: {
     name: '일반 몬스터',
     hp: 500,
     def: 30,
+    evasion: 10,
     targetKillTime: 3,  // 3초 내 처치 목표
   },
   elite: {
     name: '엘리트 몬스터',
     hp: 2000,
     def: 60,
+    evasion: 25,
     targetKillTime: 10,  // 10초 내 처치 목표
   },
   boss: {
     name: '보스 몬스터',
     hp: 10000,
     def: 100,
+    evasion: 40,
     targetKillTime: 60,  // 60초 내 처치 목표
   },
 };
@@ -40,7 +44,7 @@ const BALANCE_THRESHOLDS = {
 };
 
 export function evaluateBalance(
-  skills: Skill[],
+  skills: MainSkill[],
   stats: CharacterStats,
   enemy: EnemyStats
 ): BalanceResult {
@@ -55,30 +59,30 @@ export function evaluateBalance(
   const ratio = killTime / preset.targetKillTime;
   const dpsRatio = preset.targetKillTime / killTime; // 기준 대비 DPS
 
-  // 밸런스 판정
+  // 밸런스 판정 (플레이어 vs 적 관점 구분)
   let rating: BalanceRating;
   let message: string;
   let suggestion: string | undefined;
 
   if (ratio < BALANCE_THRESHOLDS.tooStrong) {
     rating = 'too_strong';
-    message = '매우 강함 - 밸런스 조정 필요';
-    suggestion = `스킬 계수를 ${Math.round((1 - 1/dpsRatio) * 100)}% 정도 낮추는 것을 권장합니다.`;
+    message = '🎯 플레이어가 너무 강함 (적이 너무 약함)';
+    suggestion = `스킬 계수를 ${Math.round((1 - 1/dpsRatio) * 100)}% 낮추거나, 적 HP/DEF를 올리세요.`;
   } else if (ratio < BALANCE_THRESHOLDS.strong) {
     rating = 'strong';
-    message = '강함 - 약간의 조정 고려';
-    suggestion = `현재 목표보다 ${Math.round((1 - ratio) * 100)}% 빠르게 처치합니다.`;
+    message = '📈 플레이어가 강함 (적이 약간 약함)';
+    suggestion = `목표보다 ${Math.round((1 - ratio) * 100)}% 빠르게 처치. 적 스탯 조정 고려.`;
   } else if (ratio < BALANCE_THRESHOLDS.balanced) {
     rating = 'balanced';
-    message = '균형 - 적절한 밸런스';
+    message = '✅ 균형 잡힘 - 플레이어와 적 밸런스 적절';
   } else if (ratio < BALANCE_THRESHOLDS.weak) {
     rating = 'weak';
-    message = '약함 - 버프 고려';
-    suggestion = `목표보다 ${Math.round((ratio - 1) * 100)}% 느립니다.`;
+    message = '📉 플레이어가 약함 (적이 약간 강함)';
+    suggestion = `목표보다 ${Math.round((ratio - 1) * 100)}% 느림. 플레이어 버프 또는 적 너프 고려.`;
   } else {
     rating = 'too_weak';
-    message = '매우 약함 - 상향 조정 필요';
-    suggestion = `스킬 계수를 ${Math.round((dpsRatio - 1) * -100)}% 정도 높이는 것을 권장합니다.`;
+    message = '⚠️ 플레이어가 너무 약함 (적이 너무 강함)';
+    suggestion = `스킬 계수를 ${Math.round((1 - dpsRatio) * 100)}% 높이거나, 적 HP/DEF를 낮추세요.`;
   }
 
   return {
@@ -109,11 +113,11 @@ export const BALANCE_ICONS: Record<BalanceRating, string> = {
   too_weak: '⚠️',
 };
 
-// 밸런스 등급 한글 이름
+// 밸런스 등급 한글 이름 (플레이어 관점)
 export const BALANCE_LABELS: Record<BalanceRating, string> = {
-  too_strong: '매우 강함',
-  strong: '강함',
+  too_strong: '플레이어 OP',
+  strong: '플레이어 강함',
   balanced: '균형',
-  weak: '약함',
-  too_weak: '매우 약함',
+  weak: '플레이어 약함',
+  too_weak: '적이 OP',
 };

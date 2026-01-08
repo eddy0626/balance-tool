@@ -19,8 +19,35 @@ export const SpecialTypeSchema = z.enum([
   'vampire',
 ]);
 
+// 등급 시스템 스키마
+export const SkillGradeSchema = z.enum(['Normal', 'Rare', 'Unique', 'Legendary']);
+export const SkillSlotSchema = z.enum(['Q', 'E', 'R']);
+
+export const GradeEffectSchema = z.object({
+  name: z.string().min(1).max(50),
+  description: z.string().min(1).max(200),
+  type: z.enum(['buff', 'damage', 'cc', 'utility']),
+});
+
+export const UniqueEffectsSchema = z.object({
+  rangeMultiplier: z.number().min(1).max(5).optional(),
+  followPlayer: z.boolean().optional(),
+  burnDuration: z.number().min(0).max(30).optional(),
+  burnDamageRatio: z.number().min(0).max(2).optional(),
+});
+
+export const LegendaryEffectsSchema = z.object({
+  pullEffect: z.boolean().optional(),
+  pullForce: z.number().min(0).max(100).optional(),
+  finalExplosion: z.boolean().optional(),
+  explosionDamageRatio: z.number().min(0).max(5).optional(),
+  finalJudgment: z.boolean().optional(),
+  secondExplosionDelay: z.number().min(0).max(10).optional(),
+  secondExplosionRatio: z.number().min(0).max(3).optional(),
+});
+
 export const CreateSkillSchema = z.object({
-  skillId: z.string().min(1).max(10).regex(/^[a-z]\d+$/, 'skillId must be like a1, b2, c3'),
+  skillId: z.string().min(1).max(10),
   name: z.string().min(1).max(50),
   type: SkillTypeSchema,
   category: SkillCategorySchema,
@@ -34,6 +61,15 @@ export const CreateSkillSchema = z.object({
   armorBreak: z.number().int().min(0).max(100).nullable().optional(),
   atkBonus: z.number().int().min(0).max(500).nullable().optional(),
   vampBonus: z.number().int().min(0).max(100).nullable().optional(),
+  // 등급 시스템 필드
+  slot: SkillSlotSchema.nullable().optional(),
+  currentGrade: SkillGradeSchema.optional(),
+  radius: z.number().min(0).max(100).nullable().optional(),
+  duration: z.number().min(0).max(60).nullable().optional(),
+  uniqueEffect: GradeEffectSchema.nullable().optional(),
+  legendaryEffect: GradeEffectSchema.nullable().optional(),
+  uniqueEffects: UniqueEffectsSchema.nullable().optional(),
+  legendaryEffects: LegendaryEffectsSchema.nullable().optional(),
 });
 
 export const UpdateSkillSchema = CreateSkillSchema.partial();

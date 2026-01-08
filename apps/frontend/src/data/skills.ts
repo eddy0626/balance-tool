@@ -1,161 +1,179 @@
-import type { Skill, SkillCategory } from '@shared/types';
+import type { Skill, SkillSlot, SkillGrade, GradeEffect, UniqueEffects, LegendaryEffects } from '@shared/types';
 
-export const skillsData: Record<SkillCategory, Skill[]> = {
-  A: [
-    {
-      id: 'a1',
-      name: '잔상 베기',
-      type: 'active',
-      category: 'A',
-      desc: '대쉬 경로에 잔상 생성, 0.3초 후 80% ATK 피해',
-      coefficient: 80,
-      cooldown: 8
-    },
-    {
-      id: 'a2',
-      name: '시간 찢기',
-      type: 'active',
-      category: 'A',
-      desc: '피격 0.15초 전후 회피 시 50% 슬로우 1.5초 + 다음 공격 치명타',
-      coefficient: 0,
-      cooldown: 10,
-      special: 'perfectDodge'
-    },
-    {
-      id: 'a3',
-      name: '사슬 돌진',
-      type: 'active',
-      category: 'A',
-      desc: '최대 3명 연쇄 돌진, 피해 감쇠 100%→80%→60%',
-      coefficient: 100,
-      cooldown: 12,
-      chainDamage: [100, 80, 60]
-    },
-    {
-      id: 'a4',
-      name: '공간 도약',
-      type: 'active',
-      category: 'A',
-      desc: '8m 블링크, 도착 지점 60% ATK 충격파 (3m)',
-      coefficient: 60,
-      cooldown: 6
-    },
-  ],
-  B: [
-    {
-      id: 'b1',
-      name: '천공 강타',
-      type: 'active',
-      category: 'B',
-      desc: '도약 후 120% ATK 충격파 (4m), 중심부 다운 1.2초',
-      coefficient: 120,
-      cooldown: 10
-    },
-    {
-      id: 'b2',
-      name: '승천 베기',
-      type: 'active',
-      category: 'B',
-      desc: '상승 베기 100% ATK, 적 띄우기 1초, 자신도 공중 상태',
-      coefficient: 100,
-      cooldown: 8
-    },
-    {
-      id: 'b3',
-      name: '공중 연격',
-      type: 'active',
-      category: 'B',
-      desc: '공중에서 4연타 (각 40% ATK), 체공 시간 연장',
-      coefficient: 160,
-      cooldown: 6
-    },
-  ],
-  C: [
-    {
-      id: 'c1',
-      name: '중력장',
-      type: 'active',
-      category: 'C',
-      desc: '4m 범위 흡인 3초, 종료 시 100% ATK 폭발',
-      coefficient: 100,
-      cooldown: 15
-    },
-    {
-      id: 'c2',
-      name: '서리 감옥',
-      type: 'active',
-      category: 'C',
-      desc: '4m 범위 지속 4초, 이속 -50%, 2초 체류 시 빙결 1.5초',
-      coefficient: 0,
-      cooldown: 14,
-      special: 'freeze'
-    },
-    {
-      id: 'c3',
-      name: '번개 사슬',
-      type: 'active',
-      category: 'C',
-      desc: '최대 5회 연쇄, 각 80% ATK, 감쇠 100%→85%→70%→55%→40%',
-      coefficient: 80,
-      cooldown: 10,
-      chainDamage: [100, 85, 70, 55, 40]
-    },
-    {
-      id: 'c4',
-      name: '공포의 장막',
-      type: 'active',
-      category: 'C',
-      desc: '5m 범위 지속 4초, 적 공격력 -25%, 플레이어 회피율 +20%',
-      coefficient: 0,
-      cooldown: 16,
-      special: 'debuff'
-    },
-  ],
-  D: [
-    {
-      id: 'd1',
-      name: '사냥꾼의 낙인',
-      type: 'active',
-      category: 'D',
-      desc: '대상에 표식 부여, 최대 5스택, 스택당 40% ATK 폭발',
-      coefficient: 40,
-      cooldown: 12,
-      maxStacks: 5,
-      special: 'mark'
-    },
-    {
-      id: 'd2',
-      name: '연쇄 폭발',
-      type: 'active',
-      category: 'D',
-      desc: '토글: 적 처치 시 최대HP 20% 폭발 (3m), 최대 3단계 연쇄',
-      coefficient: 0,
-      cooldown: null,
-      special: 'domino',
-      hpPercent: 20
-    },
-  ],
-  E: [
-    {
-      id: 'e1',
-      name: '반격의 순간',
-      type: 'active',
-      category: 'E',
-      desc: '0.3초 패링 자세, 성공 시 피해 무효 + 반격 150% ATK',
-      coefficient: 150,
-      cooldown: 10
-    },
-  ],
-};
-
-export function getSkillById(id: string): Skill | undefined {
-  for (const category of Object.values(skillsData)) {
-    const skill = category.find(s => s.id === id);
-    if (skill) return skill;
-  }
-  return undefined;
+// ===== 주요 전투 스킬 (등급 시스템 적용) =====
+export interface MainSkill extends Skill {
+  slot: SkillSlot;
+  currentGrade: SkillGrade;
+  radius: number;
+  duration: number;
+  uniqueEffect: GradeEffect;
+  legendaryEffect: GradeEffect;
+  uniqueEffects: UniqueEffects;
+  legendaryEffects: LegendaryEffects;
 }
 
-export function getAllSkills(): Skill[] {
-  return Object.values(skillsData).flat();
+export const mainSkillsData: MainSkill[] = [
+  // Q 스킬: 칼날 폭풍
+  {
+    id: 'q1',
+    name: '칼날 폭풍',
+    type: 'active',
+    category: 'A',
+    desc: '플레이어 주변에 회전하는 검기를 생성하여 범위 내 적에게 지속 피해',
+    coefficient: 150,
+    cooldown: 12,
+    slot: 'Q',
+    currentGrade: 'Normal',
+    radius: 5,
+    duration: 3,
+    uniqueEffect: {
+      name: '확장 검기',
+      description: '스킬 범위가 1.5배 증가',
+      type: 'buff',
+    },
+    legendaryEffect: {
+      name: '적 끌어당김',
+      description: '피격된 적을 플레이어 방향으로 끌어당김',
+      type: 'cc',
+    },
+    uniqueEffects: {
+      rangeMultiplier: 1.5,
+    },
+    legendaryEffects: {
+      pullEffect: true,
+      pullForce: 10,
+    },
+  },
+  // E 스킬: 번개 영역
+  {
+    id: 'e1_main',
+    name: '번개 영역',
+    type: 'active',
+    category: 'C',
+    desc: '지정 위치에 번개 영역 생성, 범위 내 적에게 지속 피해 및 이동속도 감소',
+    coefficient: 200,
+    cooldown: 14,
+    slot: 'E',
+    currentGrade: 'Normal',
+    radius: 4,
+    duration: 4,
+    uniqueEffect: {
+      name: '플레이어 추적',
+      description: '번개 영역이 플레이어를 따라다님',
+      type: 'utility',
+    },
+    legendaryEffect: {
+      name: '종료 폭발',
+      description: '지속시간 종료 시 범위 폭발 데미지',
+      type: 'damage',
+    },
+    uniqueEffects: {
+      followPlayer: true,
+    },
+    legendaryEffects: {
+      finalExplosion: true,
+      explosionDamageRatio: 1.0,
+    },
+  },
+  // R 스킬: 심판의 낙성
+  {
+    id: 'r1',
+    name: '심판의 낙성',
+    type: 'active',
+    category: 'D',
+    desc: '지정 위치에 거대한 운석을 떨어뜨려 범위 내 적에게 대량 피해',
+    coefficient: 500,
+    cooldown: 30,
+    slot: 'R',
+    currentGrade: 'Normal',
+    radius: 6,
+    duration: 0,
+    uniqueEffect: {
+      name: '소각 장판',
+      description: '착탄 지점에 화염 장판 생성, 지속 화상 피해',
+      type: 'damage',
+    },
+    legendaryEffect: {
+      name: '최후의 심판',
+      description: '일정 시간 후 2차 폭발 발생',
+      type: 'damage',
+    },
+    uniqueEffects: {
+      burnDuration: 3,
+      burnDamageRatio: 0.2,
+    },
+    legendaryEffects: {
+      finalJudgment: true,
+      secondExplosionDelay: 0.5,
+      secondExplosionRatio: 0.5,
+    },
+  },
+];
+
+// 주요 스킬만 사용 (카테고리별 스킬 제거됨)
+export function getSkillById(id: string): MainSkill | undefined {
+  return mainSkillsData.find(s => s.id === id);
+}
+
+export function getAllSkills(): MainSkill[] {
+  return mainSkillsData;
+}
+
+// ===== 주요 스킬 헬퍼 함수 =====
+export function getMainSkillById(id: string): MainSkill | undefined {
+  return mainSkillsData.find(s => s.id === id);
+}
+
+export function getMainSkillBySlot(slot: SkillSlot): MainSkill | undefined {
+  return mainSkillsData.find(s => s.slot === slot);
+}
+
+export function getAllMainSkills(): MainSkill[] {
+  return mainSkillsData;
+}
+
+/**
+ * 등급별 추가 피해 계산 (레전드 효과 적용)
+ * 기본 데미지에 등급 효과 보너스를 추가하여 반환
+ *
+ * @param skill - 스킬 데이터 (등급 포함)
+ * @param baseDamage - 기본 피해량
+ * @returns 등급 효과가 적용된 총 피해량
+ */
+export function calculateGradeBonus(skill: MainSkill, baseDamage: number): number {
+  let bonusDamage = 0;
+
+  // 레전드 등급: 추가 폭발/2차 폭발 효과
+  if (skill.currentGrade === 'Legendary') {
+    // 종료 폭발 (번개 영역)
+    if (skill.legendaryEffects.explosionDamageRatio) {
+      bonusDamage += baseDamage * skill.legendaryEffects.explosionDamageRatio;
+    }
+    // 2차 폭발 (심판의 낙성)
+    if (skill.legendaryEffects.secondExplosionRatio) {
+      bonusDamage += baseDamage * skill.legendaryEffects.secondExplosionRatio;
+    }
+  }
+
+  // 유니크 등급 이상: 화상 지속 피해
+  if ((skill.currentGrade === 'Unique' || skill.currentGrade === 'Legendary')
+      && skill.uniqueEffects.burnDamageRatio && skill.uniqueEffects.burnDuration) {
+    // 화상 총 피해 = 기본피해 × 비율 × 지속시간
+    bonusDamage += baseDamage * skill.uniqueEffects.burnDamageRatio * skill.uniqueEffects.burnDuration;
+  }
+
+  return bonusDamage;
+}
+
+// 등급별 범위 계산
+export function calculateSkillRadius(skill: MainSkill): number {
+  let radius = skill.radius;
+
+  if (skill.currentGrade === 'Unique' || skill.currentGrade === 'Legendary') {
+    if (skill.uniqueEffects.rangeMultiplier) {
+      radius *= skill.uniqueEffects.rangeMultiplier;
+    }
+  }
+
+  return radius;
 }

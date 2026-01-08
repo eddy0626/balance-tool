@@ -23,6 +23,17 @@ model Skill {
   armorBreak  Int?
   atkBonus    Int?
   vampBonus   Int?
+
+  // 등급 시스템 필드
+  slot            String?  // Q | E | R
+  currentGrade    String   @default("Normal") // Normal | Rare | Unique | Legendary
+  radius          Float?
+  duration        Float?
+  uniqueEffect    String?  // JSON: { name, description, type }
+  legendaryEffect String?  // JSON: { name, description, type }
+  uniqueEffects   String?  // JSON: UniqueEffects
+  legendaryEffects String? // JSON: LegendaryEffects
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -32,6 +43,8 @@ model Skill {
   @@index([category])
   @@index([type])
   @@index([skillId, category])
+  @@index([slot])
+  @@index([currentGrade])
 }
 
 model Build {

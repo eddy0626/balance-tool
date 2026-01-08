@@ -15,6 +15,25 @@
   --color-mark: #f5576c;
   --color-compare: #4facfe;
   --color-dps: #38ef7d;
+  /* 밸런스 상태 색상 */
+  --color-balanced: #44ff44;
+  --color-strong: #ffaa00;
+  --color-weak: #ffaa00;
+  --color-too-strong: #ff4444;
+  --color-too-weak: #ff4444;
+  /* 경고/정보 색상 */
+  --color-warning: #f7971e;
+  --color-info: #4facfe;
+  --color-success: #38ef7d;
+  --color-error: #ff4444;
+  /* 등급 색상 */
+  --color-normal: #9CA3AF;
+  --color-rare: #3B82F6;
+  --color-unique: #A855F7;
+  --color-legendary: #F59E0B;
+  /* 추가 그림자 */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-border: rgba(255, 255, 255, 0.1);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -633,6 +652,97 @@ body {
   color: var(--text-secondary);
 }
 
+/* Balance Recommendation */
+.balance-recommendation {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+}
+
+.recommendation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.recommendation-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.btn-apply-recommended {
+  padding: 8px 16px;
+  background: var(--gradient-accent);
+  color: #0a0a0f;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-apply-recommended:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+}
+
+.recommendation-section {
+  margin-bottom: 12px;
+}
+
+.recommendation-section:last-child {
+  margin-bottom: 0;
+}
+
+.rec-section-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 8px 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.recommendation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recommendation-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--glass-bg);
+  border-radius: var(--radius-xs);
+}
+
+.rec-skill-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.rec-current {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.rec-arrow {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.rec-recommended {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
 /* Build Panel */
 .build-content { padding: 24px; }
 .build-save { display: flex; gap: 12px; margin-bottom: 20px; }
@@ -655,6 +765,121 @@ body {
 .build-actions { display: flex; gap: 8px; }
 
 .build-empty { color: var(--text-muted); text-align: center; padding: 20px; }
+
+/* Build Error */
+.build-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(255, 68, 68, 0.15);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+
+.btn-close-error {
+  background: none;
+  border: none;
+  color: var(--color-error);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px;
+  opacity: 0.7;
+  transition: var(--transition);
+}
+
+.btn-close-error:hover { opacity: 1; }
+
+/* Build Item Deleting State */
+.build-item.deleting {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Delete Confirmation Dialog */
+.delete-confirm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.delete-confirm-dialog {
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: var(--shadow-lg);
+}
+
+.confirm-message {
+  font-size: 1rem;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.confirm-message strong {
+  color: var(--color-warning);
+}
+
+.confirm-warning {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.btn-cancel {
+  padding: 10px 20px;
+  background: var(--bg-tertiary);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+
+.btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.btn-confirm-delete {
+  padding: 10px 20px;
+  background: var(--color-error);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.btn-confirm-delete:hover {
+  background: #ff6666;
+  transform: translateY(-1px);
+}
 
 /* Footer */
 .footer { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.9rem; }
@@ -691,4 +916,477 @@ body {
 .btn-load:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ===== Main Skill Panel (Grade System) ===== */
+.main-skill-panel {
+  margin-bottom: 24px;
+}
+
+.main-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 24px;
+}
+
+@media (max-width: 1200px) {
+  .main-skill-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .main-skill-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.main-skill-card {
+  background: var(--bg-card);
+  border: 2px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: var(--transition);
+}
+
+.main-skill-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.main-skill-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.skill-slot-badge {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0a0a0f;
+}
+
+.main-skill-header .skill-name {
+  flex: 1;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.main-skill-header .skill-grade {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.main-skill-card .skill-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* Skill Stats Grid */
+.skill-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--glass-bg);
+  border-radius: var(--radius-md);
+}
+
+.skill-stats-grid .stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+}
+
+.skill-stats-grid .stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.skill-stats-grid .stat-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.skill-stats-grid .stat-value.enhanced {
+  color: #A855F7;
+}
+
+.skill-stats-grid .stat-bonus {
+  font-size: 0.8rem;
+  color: #A855F7;
+}
+
+/* Grade Effects */
+.grade-effect {
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--glass-border);
+  opacity: 0.5;
+  transition: var(--transition);
+}
+
+.grade-effect.active {
+  opacity: 1;
+  background: var(--glass-bg);
+}
+
+.grade-effect.unique {
+  border-left-color: #A855F7;
+}
+
+.grade-effect.unique.active {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.grade-effect.legendary {
+  border-left-color: #F59E0B;
+}
+
+.grade-effect.legendary.active {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.effect-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.effect-grade {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.effect-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.effect-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Grade Selector */
+.grade-selector {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.grade-btn {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--bg-tertiary);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.grade-btn:hover {
+  background: var(--glass-bg);
+}
+
+.grade-btn.active {
+  background: var(--glass-bg);
+}
+
+/* Panel Hint */
+.panel-hint {
+  padding: 12px 24px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  background: var(--glass-bg);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* Main Skill Card Selection States */
+.main-skill-card {
+  cursor: pointer;
+}
+
+.main-skill-card.selected {
+  border-color: var(--color-compare) !important;
+  box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+}
+
+.main-skill-card.dps {
+  border-color: var(--color-dps) !important;
+  box-shadow: 0 0 20px rgba(56, 239, 125, 0.3);
+}
+
+.main-skill-card.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.main-skill-card .skill-badge {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.main-skill-card .badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.main-skill-card .badge.primary {
+  background: var(--gradient-accent);
+  color: #0a0a0f;
+}
+
+.main-skill-card .badge.dps {
+  background: var(--gradient-success);
+  color: #0a0a0f;
+}
+
+/* ===== Skill Editable Stats ===== */
+.skill-editable-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+}
+
+.editable-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editable-stat label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.editable-stat .stat-label {
+  font-weight: 500;
+}
+
+.editable-stat .modified-badge {
+  padding: 1px 6px;
+  background: var(--color-warning);
+  color: #0a0a0f;
+  border-radius: 10px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.editable-stat .stat-input-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.editable-stat .stat-input-group input {
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.editable-stat .stat-input-group input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.editable-stat .stat-input-group .suffix {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  min-width: 20px;
+}
+
+.editable-stat .original-value {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Skill Panel Reset Button */
+.btn-reset-skills {
+  padding: 6px 12px;
+  background: var(--color-warning);
+  color: #0a0a0f;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-reset-skills:hover {
+  background: #fbbf24;
+  transform: translateY(-1px);
+}
+
+/* ===== New Stat Panel Styles ===== */
+.stat-panel .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.stat-panel .stat-group.damage h3 {
+  color: #f59e0b;
+}
+
+.stat-panel .stat-group.accuracy h3 {
+  color: #4fc3f7;
+}
+
+.stat-hint {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  background: var(--glass-bg);
+  border-radius: 50%;
+  font-size: 0.7rem;
+  text-align: center;
+  line-height: 16px;
+  color: var(--text-secondary);
+  cursor: help;
+}
+
+.formula-info {
+  padding: 0 20px 20px;
+}
+
+.formula-info summary {
+  cursor: pointer;
+  padding: 10px;
+  background: var(--glass-bg);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.formula-info summary:hover {
+  color: var(--text-primary);
+}
+
+.formula-content {
+  padding: 12px;
+  margin-top: 8px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.formula-content p {
+  margin: 6px 0;
+}
+
+.formula-content strong {
+  color: var(--text-primary);
+}
+
+/* ===== Enemy Panel Styles ===== */
+.preset-btn .preset-level {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  display: block;
+  margin-top: 2px;
+}
+
+.enemy-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.preset-values {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* ===== DPS Result Styles ===== */
+.enemy-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--glass-bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.enemy-summary .enemy-evasion {
+  color: #4fc3f7;
+}
+
+.dps-skill-row.auto-attack {
+  background: var(--glass-bg);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.dps-formula-info {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.dps-formula-info summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.dps-formula-info summary:hover {
+  color: var(--text-primary);
+}
+
+.dps-formula-info .formula-content {
+  padding: 12px;
+  margin-top: 8px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
 }

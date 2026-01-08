@@ -108,6 +108,16 @@ export interface SkillResponse {
   desc: string;
   coefficient: number;
   cooldown: number | null;
+  // Main skill fields (grade system)
+  slot: string | null;
+  currentGrade: string | null;
+  radius: number | null;
+  duration: number | null;
+  uniqueEffect: string | object | null;
+  legendaryEffect: string | object | null;
+  uniqueEffects: string | object | null;
+  legendaryEffects: string | object | null;
+  // Legacy fields (kept for compatibility)
   special: string | null;
   chainDamage: number[] | null;
   maxStacks: number | null;

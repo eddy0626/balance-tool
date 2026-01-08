@@ -19,6 +19,7 @@ export function EnemyPanel() {
       type,
       hp: preset.hp,
       def: preset.def,
+      evasion: preset.evasion,
     });
   };
 
@@ -86,11 +87,26 @@ export function EnemyPanel() {
             onChange={(e) => setEnemy({ def: Number(e.target.value) })}
           />
         </div>
+        <div className="stat-item">
+          <label htmlFor="enemy-evasion">
+            <span className="stat-icon">💨</span> 회피
+          </label>
+          <input
+            type="number"
+            id="enemy-evasion"
+            value={enemy.evasion}
+            min={0}
+            onChange={(e) => setEnemy({ evasion: Number(e.target.value) })}
+          />
+        </div>
       </div>
 
       {/* 프리셋 기준값 안내 */}
       <div className="preset-reference">
-        <small>* HP/DEF를 수동으로 조정하면 프리셋 기준값과 달라집니다</small>
+        <small>* 스탯을 수동으로 조정하면 프리셋 기준값과 달라집니다</small>
+        <div className="preset-values">
+          <span>프리셋 기준: HP {currentPreset.hp} / DEF {currentPreset.def} / 회피 {currentPreset.evasion}</span>
+        </div>
       </div>
     </section>
   );

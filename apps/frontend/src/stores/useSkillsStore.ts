@@ -1,51 +1,41 @@
 import { create } from 'zustand';
-import type { Skill, SkillCategory } from '@shared/types';
 import { skillsApi, SkillResponse } from '@/services/api';
-import { skillsData as localSkillsData } from '@/data/skills';
+import { mainSkillsData, type MainSkill } from '@/data/skills';
 
 interface SkillsState {
-  skills: Record<SkillCategory, Skill[]>;
+  skills: MainSkill[];
   isLoading: boolean;
   error: string | null;
   isOnline: boolean;
 
   // Actions
   fetchSkills: () => Promise<void>;
-  getSkillById: (id: string) => Skill | undefined;
-  getAllSkills: () => Skill[];
+  getSkillById: (id: string) => MainSkill | undefined;
+  getAllSkills: () => MainSkill[];
 }
 
-function mapResponseToSkill(res: SkillResponse): Skill {
+function mapResponseToMainSkill(res: SkillResponse): MainSkill {
   return {
     id: res.id,
     name: res.name,
     type: res.type as 'passive' | 'active',
-    category: res.category as SkillCategory,
+    category: res.category as MainSkill['category'],
     desc: res.desc,
     coefficient: res.coefficient,
     cooldown: res.cooldown,
-    special: res.special ?? undefined,
-    chainDamage: res.chainDamage ?? undefined,
-    maxStacks: res.maxStacks ?? undefined,
-    hpPercent: res.hpPercent ?? undefined,
-    armorBreak: res.armorBreak ?? undefined,
-    atkBonus: res.atkBonus ?? undefined,
-    vampBonus: res.vampBonus ?? undefined,
+    slot: res.slot as MainSkill['slot'],
+    currentGrade: res.currentGrade as MainSkill['currentGrade'],
+    radius: res.radius ?? 0,
+    duration: res.duration ?? 0,
+    uniqueEffect: typeof res.uniqueEffect === 'string' ? JSON.parse(res.uniqueEffect) : res.uniqueEffect,
+    legendaryEffect: typeof res.legendaryEffect === 'string' ? JSON.parse(res.legendaryEffect) : res.legendaryEffect,
+    uniqueEffects: typeof res.uniqueEffects === 'string' ? JSON.parse(res.uniqueEffects) : res.uniqueEffects,
+    legendaryEffects: typeof res.legendaryEffects === 'string' ? JSON.parse(res.legendaryEffects) : res.legendaryEffects,
   };
 }
 
-function groupByCategory(skills: Skill[]): Record<SkillCategory, Skill[]> {
-  const grouped: Record<SkillCategory, Skill[]> = { A: [], B: [], C: [], D: [], E: [] };
-  for (const skill of skills) {
-    if (grouped[skill.category]) {
-      grouped[skill.category].push(skill);
-    }
-  }
-  return grouped;
-}
-
 export const useSkillsStore = create<SkillsState>((set, get) => ({
-  skills: localSkillsData, // Start with local data as fallback
+  skills: mainSkillsData, // Start with local data as fallback
   isLoading: false,
   error: null,
   isOnline: false,
@@ -54,16 +44,16 @@ export const useSkillsStore = create<SkillsState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await skillsApi.getAll();
-      const skills = response.map(mapResponseToSkill);
+      const skills = response.map(mapResponseToMainSkill);
       set({
-        skills: groupByCategory(skills),
+        skills,
         isLoading: false,
         isOnline: true,
       });
     } catch (error) {
       console.warn('Failed to fetch skills from API, using local data:', error);
       set({
-        skills: localSkillsData,
+        skills: mainSkillsData,
         isLoading: false,
         error: error instanceof Error ? error.message : 'Failed to fetch skills',
         isOnline: false,
@@ -73,15 +63,10 @@ export const useSkillsStore = create<SkillsState>((set, get) => ({
 
   getSkillById: (id: string) => {
     const { skills } = get();
-    for (const category of Object.values(skills)) {
-      const skill = category.find(s => s.id === id);
-      if (skill) return skill;
-    }
-    return undefined;
+    return skills.find(s => s.id === id);
   },
 
   getAllSkills: () => {
-    const { skills } = get();
-    return Object.values(skills).flat();
+    return get().skills;
   },
 }));

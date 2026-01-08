@@ -36,6 +36,28 @@ router.get(
   }
 );
 
+// GET /api/skills/grade/:grade - 등급별 스킬 조회
+router.get('/grade/:grade', async (req, res, next) => {
+  try {
+    const { grade } = req.params;
+    const skills = await skillsService.getSkillsByGrade(grade);
+    res.json(skills);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/skills/slot/:slot - 슬롯별 스킬 조회
+router.get('/slot/:slot', async (req, res, next) => {
+  try {
+    const { slot } = req.params;
+    const skills = await skillsService.getSkillsBySlot(slot);
+    res.json(skills);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/skills/:id - 특정 스킬 조회
 router.get('/:id', async (req, res, next) => {
   try {
